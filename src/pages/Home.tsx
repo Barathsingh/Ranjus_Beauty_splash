@@ -25,14 +25,14 @@ export default function Home() {
               <Link to="/book" className="btn btn-gold">Book your date</Link>
               <Link to="/services" className="btn btn-ghost">Check services</Link>
             </div>
-            <dl className="mt-12 flex gap-10">
+            <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-5">
               <div><dt className="text-xs uppercase tracking-widest text-muted">Airbrush &amp; HD</dt><dd className="font-display text-2xl text-gold">Sweat-proof finish</dd></div>
               <div><dt className="text-xs uppercase tracking-widest text-muted">Service</dt><dd className="font-display text-2xl text-gold">Home visit &amp; destination</dd></div>
             </dl>
           </div>
 
           <div className="relative mx-auto w-full max-w-md">
-            <div className="absolute -inset-3 rounded-[2.5rem] border border-line" />
+            <div className="absolute -inset-2 rounded-[2.5rem] border border-line sm:-inset-3" />
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-gold/40 bg-[linear-gradient(160deg,var(--surface-2),var(--surface))]">
               {photos.hero ? (
                 <Img src={photos.hero} alt="Bridal look by Ranjani" priority />
@@ -81,7 +81,7 @@ export default function Home() {
           <p className="mt-4 text-muted">
             From airbrush and HD bridal makeup to hairstyling, saree draping and intricate bridal mehendi, I walk with you from the first conversation to the final touch-up. I come to you, whether it’s your home or a destination venue, so your bridal journey stays joyful and stress-free.
           </p>
-          <div className="mt-8 grid grid-cols-3 gap-4 text-center">
+          <div className="mt-8 grid grid-cols-1 gap-3 text-center sm:grid-cols-3 sm:gap-4">
             {[['Home visit', 'Service'], ['Destination', 'Weddings'], ['HD & Airbrush', 'Bridal makeup']].map(([a, b]) => (
               <div key={a} className="card p-4"><p className="font-display text-2xl text-gold">{a}</p><p className="text-xs uppercase tracking-widest text-muted">{b}</p></div>
             ))}

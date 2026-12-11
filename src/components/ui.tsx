@@ -55,7 +55,7 @@ export function Img({ src, alt, label, className = '', priority = false }: { src
       className={`flex h-full w-full flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,rgba(216,184,120,0.22),transparent_60%),linear-gradient(160deg,var(--surface-2),var(--surface))] text-gold ${className}`}
     >
       <span className="font-display text-5xl italic opacity-80">R</span>
-      {label && <span className="px-3 text-center text-[0.7rem] uppercase tracking-[0.25em] opacity-70">{label}</span>}
+      {label && <span className="max-w-full break-words px-3 text-center text-[0.7rem] uppercase tracking-[0.2em] opacity-70">{label}</span>}
     </div>
   );
 }

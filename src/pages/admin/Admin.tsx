@@ -61,8 +61,8 @@ function BookingsTab() {
           <ul className="space-y-2 text-sm">
             {due.map((b) => (
               <li key={b.id} className="flex flex-wrap items-center justify-between gap-2">
-                <span>{b.name} · {TYPE_LABEL[b.type]} · {prettyDate(b.event_date)} {b.event_time}</span>
-                <a className="btn btn-gold !px-4 !py-2" target="_blank" rel="noreferrer" href={whatsappToCustomer(b.phone, reminderMsg(b))} onClick={() => patch(b.id, { reminder_sent: true })}>Send reminder</a>
+                <span className="min-w-0 flex-1 basis-48 [overflow-wrap:anywhere]">{b.name} · {TYPE_LABEL[b.type]} · {prettyDate(b.event_date)} {b.event_time}</span>
+                <a className="btn btn-gold w-full !px-4 !py-2 sm:w-auto" target="_blank" rel="noreferrer" href={whatsappToCustomer(b.phone, reminderMsg(b))} onClick={() => patch(b.id, { reminder_sent: true })}>Send reminder</a>
               </li>
             ))}
           </ul>
@@ -84,8 +84,8 @@ function BookingsTab() {
         {list.map((b) => (
           <li key={b.id} className="admin-item p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-lg">{b.name} <span className="ml-2 text-xs uppercase tracking-widest text-gold">{TYPE_LABEL[b.type]}</span></p>
+              <div className="min-w-0 flex-1 basis-60 [overflow-wrap:anywhere]">
+                <p className="text-lg">{b.name} <span className="ml-1 text-xs uppercase tracking-widest text-gold">{TYPE_LABEL[b.type]}</span></p>
                 <p className="text-sm text-muted">{prettyDate(b.event_date)} {b.event_time && `· ${b.event_time}`}</p>
                 <p className="text-sm text-muted">{b.phone}{b.email && ` · ${b.email}`}</p>
                 {b.package_name && <p className="text-sm">Service: {b.package_name}</p>}
@@ -96,7 +96,7 @@ function BookingsTab() {
                 <select aria-label="Status" className={`rounded-full border bg-transparent px-3 py-1.5 text-xs uppercase tracking-widest ${statusColor[b.status]}`} value={b.status} onChange={(e) => patch(b.id, { status: e.target.value as BookingStatus })}>
                   {STATUSES.map((s) => <option key={s} className="bg-surface text-fg">{s}</option>)}
                 </select>
-                <div className="flex gap-3 text-sm">
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
                   <a className="text-gold hover:underline" target="_blank" rel="noreferrer" href={whatsappToCustomer(b.phone, confirmMsg(b))}>WhatsApp confirm</a>
                   <a className="text-gold hover:underline" target="_blank" rel="noreferrer" href={whatsappToCustomer(b.phone, reminderMsg(b))} onClick={() => patch(b.id, { reminder_sent: true })}>Reminder{b.reminder_sent ? ' ✓' : ''}</a>
                 </div>
@@ -127,7 +127,7 @@ function EnquiriesTab() {
         {rows.map((e) => (
           <li key={e.id} className="admin-item p-5">
             <div className="flex flex-wrap justify-between gap-3">
-              <div>
+              <div className="min-w-0 flex-1 basis-60 [overflow-wrap:anywhere]">
                 <p className="text-lg">{e.name} <span className="text-sm text-muted">· {e.phone}{e.email && ` · ${e.email}`}</span></p>
                 <p className="mt-1 text-sm">{e.message}</p>
                 <p className="mt-1 text-xs text-muted">{new Date(e.created_at).toLocaleString('en-IN')}</p>
