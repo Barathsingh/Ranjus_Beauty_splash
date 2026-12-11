@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { adminDelete, adminList, adminSave, deleteStoredImage, uploadImage } from '../../lib/api';
 import { Img } from '../../components/ui';
+import { useToast } from '../../components/Toast';
 
 export interface Field {
   key: string;
@@ -33,6 +34,7 @@ export function CrudTab({ config }: { config: CrudConfig }) {
   const [editing, setEditing] = useState<Row | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const toast = useToast();
   // Files uploaded during the current edit session; removed again if not saved.
   const uploaded = useRef<string[]>([]);
   const imageKeys = config.fields.filter((f) => f.type === 'image').map((f) => f.key);
@@ -44,8 +46,10 @@ export function CrudTab({ config }: { config: CrudConfig }) {
   }
 
   async function closeEditor() {
+    const hadUploads = uploaded.current.length > 0;
     await discardUploads();
     setEditing(null);
+    if (hadUploads) toast.info('Cancelled. The photo you just added was discarded.');
   }
 
   const load = () =>
@@ -84,13 +88,20 @@ export function CrudTab({ config }: { config: CrudConfig }) {
       // Saved: remove replaced originals and any uploads that were swapped out before saving.
       const finalUrls = imageKeys.map((k) => row[k] as string | null);
       await discardUploads(finalUrls.filter(Boolean) as string[]);
+      let removedOld = false;
       for (const k of imageKeys) {
-        if (previous?.[k] && previous[k] !== row[k]) await deleteStoredImage(previous[k]);
+        if (previous?.[k] && previous[k] !== row[k]) {
+          await deleteStoredImage(previous[k]);
+          removedOld = true;
+        }
       }
+      const added = imageKeys.some((k) => row[k] && row[k] !== previous?.[k]);
+      const photoNote = added && removedOld ? ' Photo replaced and the old one deleted.' : added ? ' Photo added.' : removedOld ? ' Photo removed and deleted from storage.' : '';
+      toast.success(`${editing.id ? 'Changes saved.' : 'Added.'}${photoNote}`);
       setEditing(null);
       await load();
     } catch (x) {
-      setError(x instanceof Error ? x.message : 'Save failed');
+      toast.error(x instanceof Error ? x.message : 'Save failed');
     } finally {
       setBusy(false);
     }
@@ -101,10 +112,12 @@ export function CrudTab({ config }: { config: CrudConfig }) {
     try {
       const row = rows.find((r) => r.id === id);
       await adminDelete(config.table, id);
+      const hadPhoto = !!row && imageKeys.some((k) => row[k]);
       if (row) await Promise.all(imageKeys.map((k) => deleteStoredImage(row[k])));
+      toast.success(hadPhoto ? 'Deleted. Its photo was also removed from storage.' : 'Deleted.');
       await load();
     } catch (x) {
-      setError(x instanceof Error ? x.message : 'Delete failed');
+      toast.error(x instanceof Error ? x.message : 'Delete failed');
     }
   }
 
@@ -115,8 +128,9 @@ export function CrudTab({ config }: { config: CrudConfig }) {
       const url = await uploadImage(file);
       uploaded.current.push(url);
       setEditing((r) => (r ? { ...r, [key]: url } : r));
+      toast.success('Photo added. Click Save to publish it.');
     } catch (x) {
-      setError(x instanceof Error ? x.message : 'Upload failed');
+      toast.error(x instanceof Error ? x.message : 'Upload failed');
     } finally {
       setBusy(false);
     }
@@ -131,9 +145,9 @@ export function CrudTab({ config }: { config: CrudConfig }) {
       {error && <p role="alert" className="mb-4 rounded-lg border border-red-400/40 p-3 text-sm text-red-400">{error}</p>}
 
       {editing && (
-        <form onSubmit={onSave} className="admin-item mb-8 grid gap-5 p-6 sm:grid-cols-2">
+        <form onSubmit={onSave} className="admin-item mb-8 grid grid-cols-[minmax(0,1fr)] gap-5 p-4 sm:grid-cols-2 sm:p-6">
           {config.fields.map((f) => (
-            <div key={f.key} className={f.type === 'textarea' || f.type === 'lines' || f.type === 'image' ? 'sm:col-span-2' : ''}>
+            <div key={f.key} className={`min-w-0 ${f.type === 'textarea' || f.type === 'lines' || f.type === 'image' ? 'sm:col-span-2' : ''}`}>
               <label className="label">{f.label}{f.required && ' *'}</label>
               {f.type === 'textarea' && <textarea rows={3} required={f.required} className="field" value={editing[f.key] ?? ''} onChange={(e) => setEditing({ ...editing, [f.key]: e.target.value })} />}
               {f.type === 'lines' && (
@@ -151,34 +165,45 @@ export function CrudTab({ config }: { config: CrudConfig }) {
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!editing[f.key]} onChange={(e) => setEditing({ ...editing, [f.key]: e.target.checked })} /> Yes</label>
               )}
               {f.type === 'image' && (
-                <div className="flex items-center gap-4">
-                  <div className="h-20 w-16 overflow-hidden rounded-lg border border-line"><Img src={editing[f.key]} alt="Preview" /></div>
-                  <div className="flex-1 space-y-2">
-                    <input type="file" accept="image/jpeg,image/png,image/webp" className="text-sm" onChange={(e) => { onFile(f.key, e.target.files?.[0]); e.target.value = ''; }} />
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                  <div className="h-28 w-24 shrink-0 overflow-hidden rounded-lg border border-line"><Img src={editing[f.key]} alt="Preview" /></div>
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <input type="file" accept="image/jpeg,image/png,image/webp" className="block w-full max-w-full text-sm" onChange={(e) => { onFile(f.key, e.target.files?.[0]); e.target.value = ''; }} />
                     <p className="text-xs text-muted">JPG, PNG or WebP, up to 5 MB. Photos are resized and compressed automatically.</p>
                     <input className="field" placeholder="…or paste an image URL" value={editing[f.key] ?? ''} onChange={(e) => setEditing({ ...editing, [f.key]: e.target.value })} />
+                    {editing[f.key] && (
+                      <button
+                        type="button"
+                        className="rounded-full border border-red-400/60 px-4 py-1.5 text-sm text-red-400 hover:bg-red-400 hover:text-white"
+                        onClick={() => { setEditing({ ...editing, [f.key]: '' }); toast.info('Photo removed. Click Save to apply and delete it from storage.'); }}
+                      >
+                        Remove photo
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
             </div>
           ))}
-          <div className="flex gap-3 sm:col-span-2">
-            <button className="btn btn-gold !py-2.5" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+          <div className="flex flex-wrap gap-3 sm:col-span-2">
+            <button className="btn btn-gold !py-2.5" disabled={busy}>{busy ? 'Working…' : 'Save'}</button>
             <button type="button" className="btn btn-ghost !py-2.5" onClick={closeEditor}>Cancel</button>
           </div>
         </form>
       )}
 
-      <ul className="space-y-2">
+      <ul className="space-y-3">
         {rows.map((r) => (
-          <li key={r.id} className="admin-item flex flex-wrap items-center gap-4 p-4">
-            {'image_url' in r && <div className="h-14 w-12 shrink-0 overflow-hidden rounded-lg border border-line"><Img src={r.image_url} alt="" /></div>}
-            <div className="min-w-0 flex-1">
-              <p className="truncate">{config.summary(r)}</p>
-              {config.sub && <p className="truncate text-xs text-muted">{config.sub(r)}</p>}
+          <li key={r.id} className="admin-item flex flex-wrap items-center gap-3 p-4">
+            {'image_url' in r && <div className="h-16 w-14 shrink-0 overflow-hidden rounded-lg border border-line"><Img src={r.image_url} alt="" /></div>}
+            <div className="min-w-0 flex-1 basis-40">
+              <p className="break-words sm:truncate">{config.summary(r)}</p>
+              {config.sub && <p className="break-words text-xs text-muted sm:truncate">{config.sub(r)}</p>}
             </div>
-            <button className="rounded-full border border-gold px-4 py-1.5 text-sm text-gold hover:bg-gold hover:text-ongold" onClick={() => setEditing({ ...blank(config.fields), ...r })}>Edit</button>
-            <button className="rounded-full border border-red-400/60 px-4 py-1.5 text-sm text-red-400 hover:bg-red-400 hover:text-white" onClick={() => onDelete(r.id)}>Delete</button>
+            <div className="flex w-full gap-2 sm:w-auto">
+              <button className="flex-1 rounded-full border border-gold px-4 py-2 text-sm text-gold hover:bg-gold hover:text-ongold sm:flex-none sm:py-1.5" onClick={() => setEditing({ ...blank(config.fields), ...r })}>Edit</button>
+              <button className="flex-1 rounded-full border border-red-400/60 px-4 py-2 text-sm text-red-400 hover:bg-red-400 hover:text-white sm:flex-none sm:py-1.5" onClick={() => onDelete(r.id)}>Delete</button>
+            </div>
           </li>
         ))}
         {rows.length === 0 && <li className="text-sm text-muted">Nothing here yet.</li>}

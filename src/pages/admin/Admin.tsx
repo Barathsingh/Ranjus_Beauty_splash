@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { prettyDate, toISO } from '../../components/DatePicker';
 import { adminList, adminUpdate, checkIsAdmin, getSession, signIn, signOut } from '../../lib/api';
 import { SITE, whatsappToCustomer } from '../../lib/config';
+import { useToast } from '../../components/Toast';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import type { Booking, BookingStatus, Enquiry } from '../../lib/types';
 import { CrudTab, crudConfigs } from './AdminCrud';
@@ -29,6 +30,7 @@ function BookingsTab() {
   const [type, setType] = useState('all');
   const [status, setStatus] = useState('all');
   const [error, setError] = useState('');
+  const toast = useToast();
 
   const load = () => adminList<Booking>('bookings', 'event_date', true).then(setRows).catch((e) => setError(e.message));
   useEffect(() => { load(); }, []);
@@ -42,8 +44,10 @@ function BookingsTab() {
     try {
       await adminUpdate('bookings', id, p);
       await load();
+      if (p.status) toast.success(`Booking marked ${p.status}.`);
+      else if (p.reminder_sent) toast.success('Reminder marked as sent.');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Update failed');
+      toast.error(e instanceof Error ? e.message : 'Update failed');
     }
   }
 
@@ -109,10 +113,11 @@ function BookingsTab() {
 function EnquiriesTab() {
   const [rows, setRows] = useState<Enquiry[]>([]);
   const [error, setError] = useState('');
+  const toast = useToast();
   const load = () => adminList<Enquiry>('enquiries').then(setRows).catch((e) => setError(e.message));
   useEffect(() => { load(); }, []);
   const patch = async (id: string, status: Enquiry['status']) => {
-    try { await adminUpdate('enquiries', id, { status }); await load(); } catch (e) { setError(e instanceof Error ? e.message : 'Update failed'); }
+    try { await adminUpdate('enquiries', id, { status }); await load(); toast.success(`Enquiry marked ${status}.`); } catch (e) { toast.error(e instanceof Error ? e.message : 'Update failed'); }
   };
   return (
     <div>

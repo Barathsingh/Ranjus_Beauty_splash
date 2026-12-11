@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Img } from '../../components/ui';
+import { useToast } from '../../components/Toast';
 import { deleteStoredImage, getSiteImages, setSiteImage, uploadImage, type SiteImages } from '../../lib/api';
 
 const SLOTS: { key: keyof SiteImages; label: string; hint: string }[] = [
@@ -10,7 +11,7 @@ const SLOTS: { key: keyof SiteImages; label: string; hint: string }[] = [
 export function SiteImagesTab() {
   const [images, setImages] = useState<SiteImages>({});
   const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState('');
+  const toast = useToast();
 
   const load = () => getSiteImages().then(setImages);
   useEffect(() => { load(); }, []);
@@ -18,7 +19,6 @@ export function SiteImagesTab() {
   async function replace(key: keyof SiteImages, file?: File) {
     if (!file) return;
     setBusy(key);
-    setError('');
     let url: string | null = null;
     try {
       url = await uploadImage(file);
@@ -26,9 +26,10 @@ export function SiteImagesTab() {
       await setSiteImage(key, url);
       await deleteStoredImage(old);
       await load();
+      toast.success(old ? 'Photo replaced. The old photo was deleted from storage.' : 'Photo added.');
     } catch (e) {
       if (url) await deleteStoredImage(url);
-      setError(e instanceof Error ? e.message : 'Upload failed');
+      toast.error(e instanceof Error ? e.message : 'Upload failed');
     } finally {
       setBusy(null);
     }
@@ -37,14 +38,14 @@ export function SiteImagesTab() {
   async function remove(key: keyof SiteImages) {
     if (!confirm('Remove this photo? It will be deleted from storage and the placeholder will return.')) return;
     setBusy(key);
-    setError('');
     try {
       const old = images[key];
       await setSiteImage(key, null);
       await deleteStoredImage(old);
       await load();
+      toast.success('Photo removed and deleted from storage.');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Remove failed');
+      toast.error(e instanceof Error ? e.message : 'Remove failed');
     } finally {
       setBusy(null);
     }
@@ -54,7 +55,6 @@ export function SiteImagesTab() {
     <div>
       <h2 className="mb-6 border-b border-line pb-4 text-3xl sm:text-4xl">Site photos</h2>
       <p className="mb-6 text-sm text-muted">Uploading a new photo automatically deletes the old one from storage.</p>
-      {error && <p role="alert" className="mb-4 text-sm text-red-400">{error}</p>}
       <div className="grid gap-6 md:grid-cols-2">
         {SLOTS.map((s) => (
           <div key={s.key} className="admin-item p-6">

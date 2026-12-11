@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import './index.css';
 import { Footer, Navbar, WhatsAppFloat } from './components/Layout';
 import { ThemeProvider } from './lib/theme';
+import { ToastProvider } from './components/Toast';
 import Home from './pages/Home';
 
 const Services = lazy(() => import('./pages/Simple').then((m) => ({ default: m.Services })));
@@ -30,6 +31,7 @@ const Loading = () => <p className="py-32 text-center text-muted" role="status">
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
+      <ToastProvider>
       <BrowserRouter>
         <ScrollToTop />
         <Navbar />
@@ -50,6 +52,7 @@ createRoot(document.getElementById('root')!).render(
         <Footer />
         <WhatsAppFloat />
       </BrowserRouter>
+      </ToastProvider>
     </ThemeProvider>
   </StrictMode>,
 );
