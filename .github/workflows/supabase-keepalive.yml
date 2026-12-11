@@ -24,13 +24,21 @@ jobs:
             echo "::error::Add the SUPABASE_URL and SUPABASE_ANON_KEY repository secrets (Settings > Secrets and variables > Actions)."
             exit 1
           fi
-          base="${SUPABASE_URL%/}"
-          status=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 10 \
+          # Accept the plain project URL, a URL with extra paths (e.g. /rest/v1/) or the dashboard address.
+          if echo "$SUPABASE_URL" | grep -q 'supabase.com/dashboard/project/'; then
+            ref=$(echo "$SUPABASE_URL" | sed -E 's#.*/dashboard/project/([a-z0-9]+).*#\1#')
+            base="https://${ref}.supabase.co"
+          else
+            base=$(echo "$SUPABASE_URL" | tr -d '[:space:]' | sed -E 's#^(https?://[^/]+).*#\1#')
+          fi
+          echo "Calling host: $base"
+          status=$(curl -sS -o response.txt -w '%{http_code}' --retry 3 --retry-delay 10 \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
             "$base/rest/v1/packages?select=id&limit=1")
           echo "Supabase responded with HTTP $status"
           if [ "$status" != "200" ]; then
+            echo "Response: $(head -c 300 response.txt)"
             echo "::error::Keep-alive query failed (HTTP $status). Check the secrets and that the project is not already paused."
             exit 1
           fi
