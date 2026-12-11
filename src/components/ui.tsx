@@ -35,19 +35,45 @@ export function SectionTitle({ eyebrow, children, intro, center = true }: { eyeb
   );
 }
 
-/** Shows the image, or an elegant branded placeholder when no image is set yet. */
-export function Img({ src, alt, label, className = '', priority = false }: { src?: string | null; alt: string; label?: string; className?: string; priority?: boolean }) {
-  if (src)
+/**
+ * Shows the image, or an elegant branded placeholder when no image is set yet.
+ * Photos are never cropped:
+ * - default: the whole photo is shown inside the card, and a soft blurred copy of the same photo fills any spare space.
+ * - `natural`: the box takes the photo's own shape (used by the gallery and the home page portraits).
+ */
+export function Img({
+  src,
+  alt,
+  label,
+  className = '',
+  priority = false,
+  natural = false,
+}: {
+  src?: string | null;
+  alt: string;
+  label?: string;
+  className?: string;
+  priority?: boolean;
+  natural?: boolean;
+}) {
+  if (src && natural)
+    return <img src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" {...(priority ? { fetchPriority: 'high' as const } : {})} className={`block h-auto w-full ${className}`} />;
+
+  if (src) {
     return (
-      <img
-        src={src}
-        alt={alt}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-        {...(priority ? { fetchPriority: 'high' as const } : {})}
-        className={`h-full w-full object-cover ${className}`}
-      />
+      <div className="relative h-full w-full overflow-hidden bg-surface2">
+        <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
+        <img
+          src={src}
+          alt={alt}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          {...(priority ? { fetchPriority: 'high' as const } : {})}
+          className={`relative h-full w-full object-contain ${className}`}
+        />
+      </div>
     );
+  }
   return (
     <div
       role="img"

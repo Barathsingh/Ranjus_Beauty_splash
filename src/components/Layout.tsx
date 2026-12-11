@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { SITE, whatsappLink } from '../lib/config';
+import { SITE, callHref, whatsappLink } from '../lib/config';
 import { useTheme } from '../lib/theme';
 
 const links = [
@@ -87,7 +87,7 @@ export function Footer() {
           <ul className="space-y-2 text-muted">
             <li><a className="hover:text-gold" href={SITE.instagram} target="_blank" rel="noreferrer">Instagram {SITE.instagramHandle}</a></li>
             <li><a className="hover:text-gold" href={whatsappLink('Hi Ranjus Beauty Splash!')} target="_blank" rel="noreferrer">WhatsApp</a></li>
-            {SITE.phone && <li>{SITE.phone}</li>}
+            {SITE.phone && <li><a className="hover:text-gold" href={callHref}>{SITE.phone}</a></li>}
             {SITE.email && <li>{SITE.email}</li>}
           </ul>
         </div>
@@ -100,18 +100,33 @@ export function Footer() {
   );
 }
 
-export function WhatsAppFloat() {
+export function ContactFloat() {
   return (
-    <a
-      href={whatsappLink("Hi Ranjus Beauty Splash! I'd like to know more about your services.")}
-      target="_blank"
-      rel="noreferrer"
-      aria-label="Chat on WhatsApp"
-      className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:scale-105"
-    >
-      <svg viewBox="0 0 32 32" width="28" height="28" fill="currentColor" aria-hidden="true">
-        <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.8 2 6.8L3 29l6.6-2c1.9 1 4 1.6 6.4 1.6 7.2 0 13-5.7 13-12.8S23.200 3 16 3zm0 23.200c-2.100 0-4-.6-5.700-1.600l-.4-.2-3.900 1.200 1.300-3.800-.3-.4c-1.200-1.800-1.800-3.800-1.800-6 0-5.900 4.900-10.700 10.800-10.700s10.800 4.800 10.800 10.700S21.900 26.200 16 26.200zm5.900-8c-.3-.2-1.900-.9-2.200-1-.3-.1-.5-.2-.7.200-.2.300-.8 1-1 1.200-.2.200-.4.200-.7.100-.3-.2-1.400-.5-2.600-1.600-1-.9-1.600-1.900-1.800-2.200-.2-.3 0-.5.100-.7l.5-.5c.2-.2.200-.3.300-.5.100-.2.100-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400-.3.300-1.100 1.100-1.100 2.600s1.100 3 1.300 3.200c.2.200 2.200 3.300 5.300 4.600.7.300 1.300.5 1.800.7.7.2 1.400.2 2 .1.600-.1 1.900-.8 2.100-1.500.3-.7.300-1.400.2-1.500-.1-.1-.3-.2-.6-.4z" />
-      </svg>
-    </a>
+    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-3">
+      {callHref && (
+        <a
+          href={callHref}
+          aria-label="Call us"
+          title="Call us"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-gold to-golddeep text-ongold shadow-xl transition hover:scale-105"
+        >
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+          </svg>
+        </a>
+      )}
+      <a
+        href={whatsappLink("Hi Ranjus Beauty Splash! I'd like to know more about your services.")}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp"
+        className="flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:scale-105"
+      >
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="currentColor" aria-hidden="true">
+          <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.8 2 6.8L3 29l6.6-2c1.9 1 4 1.6 6.4 1.6 7.2 0 13-5.7 13-12.8S23.200 3 16 3zm0 23.200c-2.100 0-4-.6-5.700-1.600l-.4-.2-3.900 1.200 1.300-3.800-.3-.4c-1.200-1.800-1.800-3.800-1.800-6 0-5.900 4.900-10.700 10.800-10.700s10.800 4.800 10.800 10.700S21.900 26.200 16 26.200zm5.900-8c-.3-.2-1.900-.9-2.200-1-.3-.1-.5-.2-.7.200-.2.300-.8 1-1 1.200-.2.200-.4.200-.7.100-.3-.2-1.400-.5-2.600-1.600-1-.9-1.600-1.900-1.800-2.200-.2-.3 0-.5.100-.7l.5-.5c.2-.2.200-.3.300-.5.100-.2.100-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400-.3.300-1.100 1.100-1.100 2.600s1.100 3 1.300 3.200c.2.200 2.200 3.300 5.300 4.600.7.300 1.300.5 1.800.7.7.2 1.400.2 2 .1.600-.1 1.900-.8 2.100-1.500.3-.7.300-1.400.2-1.500-.1-.1-.3-.2-.6-.4z" />
+        </svg>
+      </a>
+    </div>
   );
 }

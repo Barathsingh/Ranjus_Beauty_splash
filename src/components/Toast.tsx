@@ -57,7 +57,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={api}>
       {children}
       <div
-        className="pointer-events-none fixed inset-x-3 bottom-24 z-[120] flex flex-col items-center gap-3 sm:inset-x-auto sm:bottom-auto sm:right-5 sm:top-20 sm:items-end"
+        className="pointer-events-none fixed inset-x-3 top-20 z-[120] flex flex-col items-center gap-3 sm:inset-x-auto sm:right-5 sm:items-end"
         aria-live="polite"
         aria-atomic="false"
       >

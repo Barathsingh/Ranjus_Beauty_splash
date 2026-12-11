@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { SectionTitle } from '../components/ui';
 import { submitEnquiry } from '../lib/api';
-import { SITE, whatsappLink } from '../lib/config';
+import { SITE, callHref, whatsappLink } from '../lib/config';
 import { Honeypot, useSpamGuard } from '../lib/spam';
 import { isSupabaseConfigured } from '../lib/supabase';
 
@@ -49,7 +49,7 @@ export default function Contact() {
         <div className="card space-y-5 p-7 md:col-span-2">
           <div><p className="eyebrow">Instagram</p><a className="text-lg hover:text-gold" href={SITE.instagram} target="_blank" rel="noreferrer">{SITE.instagramHandle}</a></div>
           <div><p className="eyebrow">WhatsApp</p><a className="text-lg hover:text-gold" href={whatsappLink('Hi Ranjus Beauty Splash!')} target="_blank" rel="noreferrer">Chat with us</a></div>
-          {SITE.phone && <div><p className="eyebrow">Phone</p><p className="text-lg">{SITE.phone}</p></div>}
+          {callHref && <div><p className="eyebrow">Phone</p><a className="text-lg hover:text-gold" href={callHref}>{SITE.phone || 'Call us'}</a></div>}
           {SITE.email && <div><p className="eyebrow">Email</p><p className="text-lg">{SITE.email}</p></div>}
           <div><p className="eyebrow">Service area</p><p className="text-muted">Home-visit and destination service available.</p></div>
         </div>

@@ -30,10 +30,14 @@ export function Lightbox({ items, index, onClose, onChange }: { items: LightboxI
       <button aria-label="Close" onClick={onClose} className="absolute right-5 top-5 text-3xl text-white/80 hover:text-white">×</button>
       <button aria-label="Previous" onClick={(e) => { e.stopPropagation(); onChange((index! - 1 + items.length) % items.length); }} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-white/30 px-4 py-2 text-2xl text-white/80 hover:text-white">‹</button>
       <button aria-label="Next" onClick={(e) => { e.stopPropagation(); onChange((index! + 1) % items.length); }} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-white/30 px-4 py-2 text-2xl text-white/80 hover:text-white">›</button>
-      <figure className="max-h-[88vh] w-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
-        <div className="aspect-[4/5] max-h-[80vh] w-full overflow-hidden rounded-2xl">
-          <Img src={item.image_url} alt={item.title} label={item.title} className="!object-contain" />
-        </div>
+      <figure className="flex max-h-[90vh] w-full max-w-3xl flex-col items-center" onClick={(e) => e.stopPropagation()}>
+        {item.image_url ? (
+          <img src={item.image_url} alt={item.title} className="max-h-[78vh] w-auto max-w-full rounded-2xl object-contain" />
+        ) : (
+          <div className="aspect-[4/5] max-h-[78vh] w-full max-w-md overflow-hidden rounded-2xl">
+            <Img src={null} alt={item.title} label={item.title} />
+          </div>
+        )}
         <figcaption className="mt-3 text-center font-display text-xl text-white/90">{item.title}</figcaption>
       </figure>
     </div>

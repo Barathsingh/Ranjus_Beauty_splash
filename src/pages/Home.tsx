@@ -33,9 +33,9 @@ export default function Home() {
 
           <div className="relative mx-auto w-full max-w-md">
             <div className="absolute -inset-2 rounded-[2.5rem] border border-line sm:-inset-3" />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-gold/40 bg-[linear-gradient(160deg,var(--surface-2),var(--surface))]">
+            <div className={`relative overflow-hidden rounded-[2rem] border border-gold/40 bg-[linear-gradient(160deg,var(--surface-2),var(--surface))] ${photos.hero ? '' : 'aspect-[4/5]'}`}>
               {photos.hero ? (
-                <Img src={photos.hero} alt="Bridal look by Ranjani" priority />
+                <Img src={photos.hero} alt="Bridal look by Ranjani" natural priority />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_30%_20%,rgba(216,184,120,0.3),transparent_60%)] text-center">
                   <span className="font-display text-9xl italic gold-text">R</span>
@@ -62,9 +62,9 @@ export default function Home() {
 
       <section className="container-x grid items-center gap-12 py-24 lg:grid-cols-2">
         <Reveal>
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] border border-line bg-[linear-gradient(160deg,var(--surface-2),var(--surface))]">
+          <div className={`relative mx-auto w-full max-w-sm overflow-hidden rounded-[2rem] border border-line bg-[linear-gradient(160deg,var(--surface-2),var(--surface))] ${photos.about ? '' : 'aspect-[4/5]'}`}>
             {photos.about ? (
-              <Img src={photos.about} alt={`${SITE.artist}, makeup and mehendi artist`} />
+              <Img src={photos.about} alt={`${SITE.artist}, makeup and mehendi artist`} natural />
             ) : (
               <div className="flex h-full items-center justify-center bg-[radial-gradient(circle_at_70%_80%,rgba(216,184,120,0.25),transparent_60%)]">
                 <span className="font-display text-8xl italic text-gold/80">{SITE.artist[0]}</span>

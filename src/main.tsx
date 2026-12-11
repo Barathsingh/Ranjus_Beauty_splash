@@ -2,7 +2,7 @@ import { StrictMode, Suspense, lazy, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import './index.css';
-import { Footer, Navbar, WhatsAppFloat } from './components/Layout';
+import { Footer, Navbar, ContactFloat } from './components/Layout';
 import { ThemeProvider } from './lib/theme';
 import { ToastProvider } from './components/Toast';
 import Home from './pages/Home';
@@ -50,7 +50,7 @@ createRoot(document.getElementById('root')!).render(
           </Suspense>
         </main>
         <Footer />
-        <WhatsAppFloat />
+        <ContactFloat />
       </BrowserRouter>
       </ToastProvider>
     </ThemeProvider>

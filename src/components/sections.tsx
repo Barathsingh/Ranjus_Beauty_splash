@@ -42,7 +42,7 @@ function PackageCard({ pkg, index }: { pkg: Pkg; index: number }) {
     <Reveal delay={(index % 3) * 80}>
       <article className="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-1 hover:border-gold">
         <div className="aspect-[4/3] overflow-hidden">
-          <Img src={pkg.image_url} alt={pkg.name} label={pkg.name} className="transition duration-700 group-hover:scale-105" />
+          <Img src={pkg.image_url} alt={pkg.name} label={pkg.name} />
         </div>
         <div className="flex flex-1 flex-col p-6">
           <p className="eyebrow">{pkg.tagline}</p>
@@ -191,10 +191,10 @@ export function PortfolioGrid({ limit, showTabs = true }: { limit?: number; show
           <button
             key={g.id}
             onClick={() => setOpen(i)}
-            className={`group relative block w-full overflow-hidden rounded-2xl border border-line break-inside-avoid ${i % 3 === 0 ? 'aspect-[3/4]' : i % 3 === 1 ? 'aspect-square' : 'aspect-[4/5]'}`}
+            className={`group relative block w-full overflow-hidden rounded-2xl border border-line break-inside-avoid ${g.image_url ? '' : i % 3 === 0 ? 'aspect-[3/4]' : i % 3 === 1 ? 'aspect-square' : 'aspect-[4/5]'}`}
             aria-label={`Open ${g.title}`}
           >
-            <Img src={g.image_url} alt={g.title} label={g.title} className="transition duration-700 group-hover:scale-105" />
+            <Img src={g.image_url} alt={g.title} label={g.title} natural />
             <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-left text-xs uppercase tracking-widest text-white opacity-0 transition group-hover:opacity-100">{g.title}</span>
           </button>
         ))}
@@ -226,7 +226,7 @@ export function MehendiCatalogue({ limit, showTabs = true }: { limit?: number; s
         {list.map((g, i) => (
           <button key={g.id} onClick={() => setOpen(i)} className="group card overflow-hidden text-left transition hover:border-gold" aria-label={`Open ${g.title}`}>
             <div className="aspect-[4/5] overflow-hidden">
-              <Img src={g.image_url} alt={g.title} label={g.title} className="transition duration-700 group-hover:scale-105" />
+              <Img src={g.image_url} alt={g.title} label={g.title} />
             </div>
             <div className="flex items-center justify-between p-3 text-sm">
               <span>{g.title}</span>
@@ -253,7 +253,7 @@ export function InstagramSection() {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {data.slice(0, 8).map((p) => (
             <a key={p.id} href={p.post_url} target="_blank" rel="noreferrer" className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-line">
-              <Img src={p.image_url} alt={p.caption || 'Instagram post'} label={p.caption} className="transition duration-700 group-hover:scale-105" />
+              <Img src={p.image_url} alt={p.caption || 'Instagram post'} label={p.caption} />
               {p.is_reel && <span className="absolute right-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[0.65rem] uppercase tracking-widest text-gold">▶ Reel</span>}
             </a>
           ))}
