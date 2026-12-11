@@ -41,6 +41,16 @@ Visitors can only insert bookings/enquiries; only emails listed in `admins` can 
 - The database enforces field length limits, valid event dates and rate limits (max 5 requests per phone number per day, 60 per hour overall). These come from `supabase/schema.sql`, so re-run that file after pulling changes (it is safe to run again).
 - In Supabase turn off public sign-ups: **Authentication > Sign In / Providers > Email > disable "Allow new users to sign up"**. Create the admin user manually, then turn on MFA for your Supabase dashboard account.
 
+## Keep the free Supabase project awake
+
+Free Supabase projects are paused after about a week of very low activity. The workflow [.github/workflows/supabase-keepalive.yml](.github/workflows/supabase-keepalive.yml) reads one row every day to prevent that.
+
+1. GitHub repo > **Settings > Secrets and variables > Actions > New repository secret**. Add `SUPABASE_URL` (`https://<project-ref>.supabase.co`) and `SUPABASE_ANON_KEY` (the publishable key).
+2. **Actions** tab > **Supabase keep-alive** > **Run workflow** once to confirm it shows a green tick (HTTP 200).
+3. GitHub disables scheduled workflows after 60 days without any repository activity. If that happens, open the Actions tab and click **Enable workflow**, or push any small change.
+
+If a project does get paused, restore it from the Supabase dashboard (**Restore project**).
+
 ## Deploy on Vercel
 
 1. Push the project to GitHub and import it at https://vercel.com/new (framework: Vite is detected automatically).
