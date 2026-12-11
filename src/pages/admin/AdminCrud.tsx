@@ -38,6 +38,19 @@ export function CrudTab({ config }: { config: CrudConfig }) {
   // Files uploaded during the current edit session; removed again if not saved.
   const uploaded = useRef<string[]>([]);
   const imageKeys = config.fields.filter((f) => f.type === 'image').map((f) => f.key);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Opening the editor (Edit or + Add) brings the form into view, so nobody has to scroll up on a phone.
+  const editKey = editing ? String(editing.id ?? 'new') : null;
+  useEffect(() => {
+    if (editKey) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [editKey]);
+
+  // After saving or cancelling, return to the row that was being edited.
+  function scrollToRow(id?: string) {
+    if (!id) return;
+    setTimeout(() => document.getElementById(`row-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+  }
 
   async function discardUploads(keep: string[] = []) {
     const trash = uploaded.current.filter((u) => !keep.includes(u));
@@ -47,8 +60,10 @@ export function CrudTab({ config }: { config: CrudConfig }) {
 
   async function closeEditor() {
     const hadUploads = uploaded.current.length > 0;
+    const id = editing?.id as string | undefined;
     await discardUploads();
     setEditing(null);
+    scrollToRow(id);
     if (hadUploads) toast.info('Cancelled. The photo you just added was discarded.');
   }
 
@@ -98,8 +113,10 @@ export function CrudTab({ config }: { config: CrudConfig }) {
       const added = imageKeys.some((k) => row[k] && row[k] !== previous?.[k]);
       const photoNote = added && removedOld ? ' Photo replaced and the old one deleted.' : added ? ' Photo added.' : removedOld ? ' Photo removed and deleted from storage.' : '';
       toast.success(`${editing.id ? 'Changes saved.' : 'Added.'}${photoNote}`);
+      const savedId = editing.id as string | undefined;
       setEditing(null);
       await load();
+      scrollToRow(savedId);
     } catch (x) {
       toast.error(x instanceof Error ? x.message : 'Save failed');
     } finally {
@@ -145,7 +162,7 @@ export function CrudTab({ config }: { config: CrudConfig }) {
       {error && <p role="alert" className="mb-4 rounded-lg border border-red-400/40 p-3 text-sm text-red-400">{error}</p>}
 
       {editing && (
-        <form onSubmit={onSave} className="admin-item mb-8 grid grid-cols-[minmax(0,1fr)] gap-5 p-4 sm:grid-cols-2 sm:p-6">
+        <form ref={formRef} onSubmit={onSave} className="admin-item mb-8 grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-5 p-4 sm:grid-cols-2 sm:p-6">
           {config.fields.map((f) => (
             <div key={f.key} className={`min-w-0 ${f.type === 'textarea' || f.type === 'lines' || f.type === 'image' ? 'sm:col-span-2' : ''}`}>
               <label className="label">{f.label}{f.required && ' *'}</label>
@@ -170,7 +187,6 @@ export function CrudTab({ config }: { config: CrudConfig }) {
                   <div className="min-w-0 flex-1 space-y-3">
                     <input type="file" accept="image/jpeg,image/png,image/webp" className="block w-full max-w-full text-sm" onChange={(e) => { onFile(f.key, e.target.files?.[0]); e.target.value = ''; }} />
                     <p className="text-xs text-muted">JPG, PNG or WebP, up to 5 MB. Photos are resized and compressed automatically.</p>
-                    <input className="field" placeholder="…or paste an image URL" value={editing[f.key] ?? ''} onChange={(e) => setEditing({ ...editing, [f.key]: e.target.value })} />
                     {editing[f.key] && (
                       <button
                         type="button"
@@ -194,7 +210,7 @@ export function CrudTab({ config }: { config: CrudConfig }) {
 
       <ul className="space-y-3">
         {rows.map((r) => (
-          <li key={r.id} className="admin-item flex flex-wrap items-center gap-3 p-4">
+          <li key={r.id} id={`row-${r.id}`} className="admin-item flex scroll-mt-24 flex-wrap items-center gap-3 p-4">
             {'image_url' in r && <div className="h-16 w-14 shrink-0 overflow-hidden rounded-lg border border-line"><Img src={r.image_url} alt="" /></div>}
             <div className="min-w-0 flex-1 basis-40">
               <p className="break-words sm:truncate">{config.summary(r)}</p>
